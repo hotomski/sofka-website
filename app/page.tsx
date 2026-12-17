@@ -102,9 +102,9 @@ export default function Home() {
             <div className="arch" style={{ border: "1px solid var(--line)" }}>
               <Image
                 src="/images/profile/portrait.jpg"
-                alt="Sofija Hotomski, sitting in front of three framed autumn prints"
-                width={672}
-                height={840}
+                alt="Sofija Hotomski, smiling, against a blue-grey wall"
+                width={1008}
+                height={1260}
                 priority
                 className="h-full w-full object-cover"
                 sizes="(max-width: 768px) 90vw, 420px"
