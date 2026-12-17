@@ -182,6 +182,27 @@ export default function Home() {
             </div>
           </article>
 
+          {/* HoloStage */}
+          <article className="card card-hover md:col-span-2">
+            <p className="eyebrow">Newest</p>
+            <h3 className="display-sm mt-3 text-2xl">HoloStage</h3>
+            <p className="prose-ink mt-3 max-w-2xl">
+              A speaker records their deck once, in their own language. The audience hears the
+              whole talk in theirs, in that speaker&apos;s own voice — and asks questions at the
+              end, which come back out loud in the same voice. Twenty-eight languages, on a
+              hologram box or on the screen the room already has.
+            </p>
+            <a
+              href="https://holostage-livid.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => posthog.capture("holostage_link_clicked", { source: "home" })}
+              className="arrow-link mt-5"
+            >
+              See HoloStage <Arrow />
+            </a>
+          </article>
+
           {/* StrongME, with a photo */}
           <article className="card card-hover !p-0 overflow-hidden">
             <div className="relative aspect-[16/10]">
