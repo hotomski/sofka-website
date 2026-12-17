@@ -67,6 +67,16 @@ export default function Home() {
               </a>
               , builder of{" "}
               <a
+                href="https://holostage-livid.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => posthog.capture("holostage_link_clicked", { source: "hero" })}
+                className="ink-link"
+              >
+                HoloStage
+              </a>{" "}
+              and{" "}
+              <a
                 href="https://holopal.app"
                 target="_blank"
                 rel="noopener noreferrer"
