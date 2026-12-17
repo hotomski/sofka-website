@@ -89,13 +89,18 @@ export function useDigitalSelf(didImageSrc: string) {
         return false;
       }
       const { id, session_id, offer, ice_servers } = await createRes.json();
-      if (!id || !offer) return false;
+      // Remember the stream BEFORE anything that can throw. D-ID refuses to
+      // close a stream without its session_id, so an id we never stored is a
+      // session slot held until it times out on its own — and the plan has
+      // only five, shared with HoloPal. Every early exit below goes through
+      // closeStream() for the same reason.
+      if (id && session_id) streamRef.current = { id, sessionId: session_id };
+      if (!id || !offer) { closeStream(); return false; }
 
       const pc = new RTCPeerConnection({
         iceServers: [...(ice_servers ?? []), { urls: "stun:stun.l.google.com:19302" }],
       });
       pcRef.current = pc;
-      streamRef.current = { id, sessionId: session_id };
 
       pc.addEventListener("track", (event) => {
         if (event.track.kind === "audio") {
@@ -158,12 +163,17 @@ export function useDigitalSelf(didImageSrc: string) {
       for (const c of queued) sendIce(c);
 
       for (let i = 0; i < 40 && !readyRef.current; i++) await new Promise((r) => setTimeout(r, 150));
-      return readyRef.current;
+      // A stream that never finished connecting will never animate, and
+      // speak() would skip it anyway. Hand the slot back instead of holding
+      // it for the next visitor's whole timeout.
+      if (!readyRef.current) { closeStream(); return false; }
+      return true;
     } catch (err) {
       console.warn("[digital self] stream failed, voice only:", err);
+      closeStream();
       return false;
     }
-  }, [didImageSrc]);
+  }, [didImageSrc, closeStream]);
 
   const speak = useCallback(async (text: string, withAnimation: boolean) => {
     const res = await fetch("/api/speak", {
@@ -171,9 +181,9 @@ export function useDigitalSelf(didImageSrc: string) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
     });
-    if (!res.ok) { setState("idle"); return; }
+    if (!res.ok) { closeStream(); setState("idle"); return; }
     const { audio } = (await res.json()) as { audio?: string };
-    if (!audio) { setState("idle"); return; }
+    if (!audio) { closeStream(); setState("idle"); return; }
 
     if (withAnimation && streamRef.current && readyRef.current) {
       try {
@@ -250,6 +260,11 @@ export function useDigitalSelf(didImageSrc: string) {
         console.warn("[digital self] animation failed, voice only:", err);
       }
     }
+
+    // Falling through to voice means the animation is not happening on this
+    // stream, whatever the reason — no url, a refused talk, a thrown upload.
+    // Release the session now rather than at reset, which may never come.
+    closeStream();
 
     const el = localAudioRef.current;
     if (el) {

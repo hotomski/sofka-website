@@ -78,7 +78,17 @@ export default async function handler(req, res) {
         body: JSON.stringify({ source_url: imageUrl, output_resolution: OUTPUT_RESOLUTION }),
       });
       const data = await r.json();
-      if (!r.ok) console.error("[did create]", r.status, data);
+      if (!r.ok) {
+        console.error("[did create]", r.status, data);
+        // The plan allows only a handful of live streams at once, and the
+        // same D-ID account serves HoloPal. When they are all taken, every
+        // visitor silently got voice-over-a-still and nothing said why; this
+        // names it in the logs and to the client.
+        if (r.status === 403 && /max .*sessions/i.test(String(data?.description || ""))) {
+          return res.status(503).json({ error: "animation_busy", detail: data?.description });
+        }
+        return res.status(r.status).json(data);
+      }
       return res.status(r.status).json(data);
     }
 
