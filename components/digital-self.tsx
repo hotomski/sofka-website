@@ -16,6 +16,7 @@ const AVATAR = "/images/profile/avatar.jpg";
 const TOPICS = [
   "What are you working on now?",
   "What is HoloPal?",
+  "What is HoloStage?",
   "What was your PhD about?",
   "What is StrongME?",
   "Where have you worked?",
