@@ -16,11 +16,28 @@ export type DigitalSelfState = "idle" | "answering" | "preparing" | "speaking";
 
 export type Turn = { role: "user" | "assistant"; content: string };
 
-export function useDigitalSelf(didImageSrc: string) {
+// A suggested topic that was rendered to an mp4 ahead of time by
+// scripts/record-topics.mjs. Playing one costs nothing, needs no D-ID
+// session, starts straight away, and does not use up the visitor's one live
+// animation — so the chips animate for everyone, every time.
+export type Recording = {
+  id: string;
+  question: string;
+  answer: string;
+  video: string;
+  seconds: number | null;
+};
+
+export function useDigitalSelf(didImageSrc: string, recordings: Recording[] = []) {
   const [state, setState] = useState<DigitalSelfState>("idle");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [animating, setAnimating] = useState(false);
   const [animationSpent, setAnimationSpent] = useState(false);
+  // Spent on THIS visit (she just watched it) or spent on an earlier one are
+  // two different things to be told. The old notice said "that was your one
+  // animated answer" to someone who had not seen an animation at all today,
+  // which reads as a glitch rather than as the rule it is.
+  const [animatedHere, setAnimatedHere] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Safari and iOS can refuse to start audio even after a tap. A silent
   // portrait is indistinguishable from a broken one, so the UI needs to know.
@@ -116,6 +133,8 @@ export function useDigitalSelf(didImageSrc: string) {
         }
         if (event.track.kind === "video" && videoRef.current) {
           videoRef.current.muted = true; // imperative: React re-asserts the prop
+          videoRef.current.onended = null;
+          videoRef.current.removeAttribute("src"); // may hold a recorded topic
           videoRef.current.srcObject = event.streams[0];
           videoRef.current.play().catch(() => {});
         }
@@ -214,6 +233,7 @@ export function useDigitalSelf(didImageSrc: string) {
           if (talk.ok) {
             const talkBody = await talk.json().catch(() => ({}));
             setAnimationSpent(true);
+            setAnimatedHere(true);
             try { localStorage.setItem("ds_anim_used", "1"); } catch {}
             posthog.capture("digital_self_answer_delivered", { mode: "animated", seconds: talkBody?.duration ?? null });
 
@@ -286,11 +306,65 @@ export function useDigitalSelf(didImageSrc: string) {
     }
   }, [closeStream]);
 
+  // Plays a topic that was recorded ahead of time. Deliberately free of
+  // awaits before video.play(): the click that called it is the gesture the
+  // browser needs to allow sound, and an await would spend it.
+  const playRecorded = useCallback((rec: Recording) => {
+    setTurns([{ role: "user", content: rec.question }, { role: "assistant", content: rec.answer }]);
+    const video = videoRef.current;
+    if (!video) { setState("idle"); busyRef.current = false; return; }
+
+    video.srcObject = null;
+    video.src = rec.video;
+    video.muted = false;
+    video.currentTime = 0;
+    setAudioBlocked(false);
+
+    const finish = () => {
+      setAnimating(false);
+      setState("idle");
+      busyRef.current = false;
+    };
+    video.onended = finish;
+    video.onerror = () => {
+      console.warn("[digital self] recorded topic failed to play:", rec.video);
+      finish();
+    };
+
+    setState("preparing");
+    video
+      .play()
+      .then(() => {
+        setAnimating(true);
+        setState("speaking");
+        posthog.capture("digital_self_answer_delivered", { mode: "recorded", topic: rec.question });
+      })
+      .catch(() => {
+        // Sound was refused. Show her face anyway and offer the tap, rather
+        // than dropping back to a still photo for a video that is ready.
+        setAnimating(true);
+        setState("speaking");
+        setAudioBlocked(true);
+        posthog.capture("digital_self_audio_blocked", { mode: "recorded" });
+      });
+  }, []);
+
   const ask = useCallback(async (raw: string) => {
     const question = raw.trim();
     if (!question || busyRef.current) return;
     busyRef.current = true;
     setError(null);
+
+    // A recorded topic answers itself: no Claude, no ElevenLabs, no D-ID.
+    const recorded = recordings.find(
+      (r) => r.question.trim().toLowerCase() === question.toLowerCase(),
+    );
+    if (recorded) {
+      posthog.capture("digital_self_question", { length: question.length, recorded: true });
+      playRecorded(recorded);
+      return;
+    }
+
     setTurns((t) => [...t, { role: "user", content: question }, { role: "assistant", content: "" }]);
     setState("answering");
     posthog.capture("digital_self_question", { length: question.length });
@@ -354,10 +428,17 @@ export function useDigitalSelf(didImageSrc: string) {
     const animated = await streamPromise;
     await speak(answer, animated);
     busyRef.current = false;
-  }, [animationSpent, speak, startStream]);
+  }, [animationSpent, speak, startStream, recordings, playRecorded]);
 
   // Called from a tap, which is the gesture the browser was waiting for.
   const retryAudio = useCallback(() => {
+    const video = videoRef.current;
+    // A recorded topic carries its own sound, so it is the thing to unmute.
+    if (video && video.currentSrc && !video.srcObject) {
+      video.muted = false;
+      video.play().then(() => setAudioBlocked(false)).catch(() => {});
+      return;
+    }
     const did = didAudioRef.current;
     const local = localAudioRef.current;
     const target = did?.srcObject ? did : local?.src ? local : null;
@@ -371,6 +452,14 @@ export function useDigitalSelf(didImageSrc: string) {
     setError(null);
     setState("idle");
     setAudioBlocked(false);
+    setAnimating(false);
+    const video = videoRef.current;
+    if (video && !video.srcObject) {
+      video.pause();
+      video.onended = null;
+      video.removeAttribute("src");
+      video.load(); // drops the buffered clip instead of holding it in memory
+    }
     closeStream();
   }, [closeStream]);
 
@@ -387,6 +476,7 @@ export function useDigitalSelf(didImageSrc: string) {
     answerReady: Boolean(answerText) && state !== "answering",
     animating,
     animationSpent,
+    animatedHere,
     error,
     audioBlocked,
     ask,

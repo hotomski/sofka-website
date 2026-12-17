@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "index-content": "node scripts/indexContent.js",
-    "build-corpus": "node scripts/build-corpus.mjs"
+    "build-corpus": "node scripts/build-corpus.mjs",
+    "record-topics": "node scripts/record-topics.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",

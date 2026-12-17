@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import posthog from "posthog-js";
-import { useDigitalSelf } from "../lib/use-digital-self";
+import { useDigitalSelf, type Recording } from "../lib/use-digital-self";
+import topicList from "../content/topics.json";
+import topicAnswers from "../content/topic-answers.json";
 
 // The picture visitors already know from the top of the home page. One file
 // for both the still and the image D-ID animates: a test render proved D-ID
@@ -11,17 +13,13 @@ import { useDigitalSelf } from "../lib/use-digital-self";
 const PORTRAIT = "/images/profile/portrait.jpg";
 const AVATAR = "/images/profile/avatar.jpg";
 
-// Every one of these was checked against the live endpoint: each returns a
-// real answer, not "I don't have anything about that on my website."
-const TOPICS = [
-  "What are you working on now?",
-  "What is HoloPal?",
-  "What is HoloStage?",
-  "What was your PhD about?",
-  "What is StrongME?",
-  "Where have you worked?",
-  "What do you do for fun?",
-];
+// The chips, and the answers already rendered to video for them
+// (scripts/record-topics.mjs). A recorded chip plays at once, costs nothing
+// and does not spend the visitor's one live animation, so these animate for
+// everyone every time. Module-level consts: the hook keeps them as a
+// dependency, so a new array each render would re-make ask() every render.
+const TOPICS: string[] = topicList.topics;
+const RECORDINGS: Recording[] = topicAnswers.entries as Recording[];
 
 export default function DigitalSelf() {
   const [open, setOpen] = useState(false);
@@ -31,8 +29,8 @@ export default function DigitalSelf() {
   const [showText, setShowText] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const ds = useDigitalSelf(PORTRAIT);
-  const { state, question, answer, answerReady, animating, animationSpent, error, audioBlocked, ask, reset, retryAudio } = ds;
+  const ds = useDigitalSelf(PORTRAIT, RECORDINGS);
+  const { state, question, answer, answerReady, animating, animationSpent, animatedHere, error, audioBlocked, ask, reset, retryAudio } = ds;
 
   useEffect(() => {
     const check = () => setMobile(window.innerWidth < 768);
@@ -205,26 +203,34 @@ export default function DigitalSelf() {
             {animationSpent && (
               <div className="px-5 pt-5 sm:px-7">
                 <div
-                  className="rounded-2xl px-4 py-3 text-center text-sm leading-relaxed"
+                  className="rounded-2xl px-4 py-4 leading-relaxed"
                   style={{
                     background: "var(--spot-soft)",
-                    border: "1px solid var(--spot)",
+                    border: "2px solid var(--spot)",
                     color: "var(--ink)",
                   }}
                 >
-                  That was your one animated answer. From here on it is my voice over a still
-                  photo.{" "}
+                  <p className="text-center text-base font-semibold" style={{ color: "var(--spot)" }}>
+                    {animatedHere
+                      ? "That was your one animated answer"
+                      : "Your one animated answer is already used up"}
+                  </p>
+                  <p className="mt-2 text-center text-sm">
+                    {animatedHere
+                      ? "Every visitor gets one. From here on, a question you type comes back as my voice over the still photo."
+                      : "Every visitor gets one, and this browser already had it. A question you type comes back as my voice over the still photo."}
+                    {RECORDINGS.length > 0 && " The suggested topics below still play as video."}
+                  </p>
                   <a
                     href="https://holopal.app"
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => posthog.capture("holopal_link_clicked", { source: "digital_self_cta" })}
-                    className="font-semibold underline underline-offset-4"
+                    className="mt-3 block text-center text-sm font-semibold underline underline-offset-4"
                     style={{ color: "var(--spot)" }}
                   >
                     Talk to me face to face on HoloPal
                   </a>
-                  , where you can also build a digital self of your own.
                 </div>
               </div>
             )}

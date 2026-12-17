@@ -1,0 +1,61 @@
+{
+ "builtAt": "2026-12-17T09:00:07.123Z",
+ "entries": [
+  {
+   "id": "what-are-you-working-on-now",
+   "question": "What are you working on now?",
+   "answer": "Right now I'm self-employed, running two businesses. HoloMost is the company behind HoloPal, an AI-powered platform that lets people preserve and share their knowledge as a holographic digital self. Most recently I built HoloStage: a speaker records their deck once, and the audience hears the talk in their own language, in that speaker's own voice. And there's StrongME, my fitness and mindfulness class, now running as weekly paid classes. I also led and launched Isca, a RAG-based AI chatbot for International School Community.",
+   "video": "/videos/digital-self/what-are-you-working-on-now.mp4",
+   "seconds": 40.437551,
+   "recordedAt": "2026-12-17T08:56:03.718Z"
+  },
+  {
+   "id": "what-is-holostage",
+   "question": "What is HoloStage?",
+   "answer": "HoloStage is the newest thing I've built. A speaker records their deck once, in their own language. The audience hears the whole talk in theirs, in the speaker's own cloned voice. At the end the room asks questions, and the answers come back out loud in that same voice, built from the deck. It works in twenty-eight languages, as a hologram in a box on stage or on the venue's own screen. Everything is rendered beforehand, so there's no live connection to lose. And every segment says the voice and translation are AI.",
+   "video": "/videos/digital-self/what-is-holostage.mp4",
+   "seconds": 39.131429,
+   "recordedAt": "2026-12-17T08:56:43.217Z"
+  },
+  {
+   "id": "what-is-holopal",
+   "question": "What is HoloPal?",
+   "answer": "HoloPal is an AI-powered platform I built through my company, HoloMost. It lets people preserve their knowledge through journaling, verify a holographic AI model of themselves, and share it at scale. Under the hood it's a multi-modal AI stack: RAG, semantic search, voice synthesis and avatar animation. It runs on a freemium model, 24.90 CHF a month. I took it from concept to a live beta, and it was selected for Web Summit's ALPHA programme. You can find it at holopal.app.",
+   "video": "/videos/digital-self/what-is-holopal.mp4",
+   "seconds": 40.672653,
+   "recordedAt": "2026-12-17T08:57:22.717Z"
+  },
+  {
+   "id": "what-was-your-phd-about",
+   "question": "What was your PhD about?",
+   "answer": "My PhD was about keeping requirements and acceptance tests aligned as a system evolves. And requirements always evolve! I built GuideGen, a method and a tool. When a requirement changes, it tells testers in plain language how to adapt the acceptance tests. It notifies stakeholders by email, and it flags tests that no longer match their requirements. I did it at the University of Zurich, under Prof. Martin Glinz, and defended on March 4, 2019.",
+   "video": "/videos/digital-self/what-was-your-phd-about.mp4",
+   "seconds": 35.004082,
+   "recordedAt": "2026-12-17T08:58:16.080Z"
+  },
+  {
+   "id": "what-is-strongme",
+   "question": "What is StrongME?",
+   "answer": "StrongME is my group movement class. It combines rhythmic cardio, functional strength, dance, and a guided mindfulness close. It's designed for people navigating burnout, life transitions, and ongoing stress, who need to rebuild, not just push harder. I built it for myself first, after burnout and overdoing it with Insanity. It worked, so I decided to share it. I took it from idea to weekly paid classes, and the people who keep coming back week after week are the part I'm proudest of.",
+   "video": "/videos/digital-self/what-is-strongme.mp4",
+   "seconds": 37.564082,
+   "recordedAt": "2026-12-17T08:58:56.070Z"
+  },
+  {
+   "id": "where-have-you-worked",
+   "question": "Where have you worked?",
+   "answer": "I started as a software engineer at DMS Group, which is Siemens, in Novi Sad. Then I was SCADA product lead at Schneider Electric. After that, four years at the University of Zurich doing my PhD and teaching. Then senior requirements engineer and project lead at ASMIQ, part of Swiss Post. Then back to Siemens as global product manager in Zug. Since June 2025 I've been working for myself, founding HoloMost and StrongME.",
+   "video": "/videos/digital-self/where-have-you-worked.mp4",
+   "seconds": 34.089796,
+   "recordedAt": "2026-12-17T08:59:30.942Z"
+  },
+  {
+   "id": "what-do-you-do-for-fun",
+   "question": "What do you do for fun?",
+   "answer": "Lots of simple things, really. Time with my family comes first. I strum my ukulele and sing, and I put covers on my YouTube channel, a few of them properly cringe. I take photos with my Fuji X100F, a birthday present from my husband. I started gardening in March 2025, with mixed results. Sorry, zucchini. I stay active through sport. And I feel my best at the top of a mountain, which living in Switzerland makes surprisingly easy.",
+   "video": "/videos/digital-self/what-do-you-do-for-fun.mp4",
+   "seconds": 34.638367,
+   "recordedAt": "2026-12-17T09:00:07.123Z"
+  }
+ ]
+}
