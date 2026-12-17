@@ -5,6 +5,7 @@ import Link from "next/link";
 import posthog from "posthog-js";
 import { openDigitalSelf } from "../components/site-header";
 import "./style/link_style.css";
+import topicList from "../content/topics.json";
 
 const Arrow = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -34,11 +35,10 @@ const GALLERY = [
   { src: "/images/photography/photo7.jpg", alt: "A woman in a blue dress in a colourful street" },
 ]
 
-const QUESTIONS = [
-  "Summarise her working experience",
-  "What is HoloPal?",
-  "What does she do for fun?",
-];
+// Taken from the shared list (content/topics.json), not written again here:
+// these three are recorded, and a wording that drifts by one word stops
+// matching its recording and quietly costs a live answer instead.
+const QUESTIONS: string[] = topicList.home;
 
 export default function Home() {
   return (

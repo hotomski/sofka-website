@@ -22,6 +22,15 @@ import topicList from "../content/topics.json" with { type: "json" };
 
 const TOPICS = topicList.topics;
 
+// The home page shows three of these (content/topics.json "home"). If one is
+// not in the list it is never recorded, and that chip quietly pays for a live
+// answer every time it is clicked.
+const strayHome = (topicList.home ?? []).filter((q) => !TOPICS.includes(q));
+if (strayHome.length) {
+  console.error(`content/topics.json: "home" names topics that are not in "topics":\n  ${strayHome.join("\n  ")}`);
+  process.exit(1);
+}
+
 const PORTRAIT = "https://www.hotomski.com/images/profile/portrait.jpg";
 const OUT_DIR = "public/videos/digital-self";
 const MANIFEST = "content/topic-answers.json";

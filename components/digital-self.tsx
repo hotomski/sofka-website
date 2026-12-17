@@ -30,7 +30,7 @@ export default function DigitalSelf() {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const ds = useDigitalSelf(PORTRAIT, RECORDINGS);
-  const { state, question, answer, answerReady, animating, animationSpent, animatedHere, error, audioBlocked, ask, reset, retryAudio } = ds;
+  const { state, question, answer, answerReady, animating, animationSpent, voiceOnly, error, audioBlocked, ask, reset, retryAudio } = ds;
 
   useEffect(() => {
     const check = () => setMobile(window.innerWidth < 768);
@@ -200,7 +200,7 @@ export default function DigitalSelf() {
             {/* Directly under her face, where the change is noticed: a still
                 photo after an animated one reads as something broken unless
                 the visitor is told why it changed. */}
-            {animationSpent && (
+            {voiceOnly && animationSpent && (
               <div className="px-5 pt-5 sm:px-7">
                 <div
                   className="rounded-2xl px-4 py-4 leading-relaxed"
@@ -211,15 +211,12 @@ export default function DigitalSelf() {
                   }}
                 >
                   <p className="text-center text-base font-semibold" style={{ color: "var(--spot)" }}>
-                    {animatedHere
-                      ? "That was your one animated answer"
-                      : "Your one animated answer is already used up"}
+                    Your one animated answer is already used up
                   </p>
                   <p className="mt-2 text-center text-sm">
-                    {animatedHere
-                      ? "Every visitor gets one. From here on, a question you type comes back as my voice over the still photo."
-                      : "Every visitor gets one, and this browser already had it. A question you type comes back as my voice over the still photo."}
-                    {RECORDINGS.length > 0 && " The suggested topics below still play as video."}
+                    Every visitor gets one, and this browser has had it, so that answer was my
+                    voice over the still photo.
+                    {RECORDINGS.length > 0 && " The topics below still play as video."}
                   </p>
                   <a
                     href="https://holopal.app"

@@ -33,11 +33,12 @@ export function useDigitalSelf(didImageSrc: string, recordings: Recording[] = []
   const [turns, setTurns] = useState<Turn[]>([]);
   const [animating, setAnimating] = useState(false);
   const [animationSpent, setAnimationSpent] = useState(false);
-  // Spent on THIS visit (she just watched it) or spent on an earlier one are
-  // two different things to be told. The old notice said "that was your one
-  // animated answer" to someone who had not seen an animation at all today,
-  // which reads as a glitch rather than as the rule it is.
-  const [animatedHere, setAnimatedHere] = useState(false);
+  // True only when the answer just given was voice over the still photo. The
+  // notice about the spent animation hangs off this rather than off
+  // animationSpent, so it appears when someone asks and does not get the
+  // face — not sitting there the moment the panel opens, where it was both
+  // unmissable and unasked for.
+  const [voiceOnly, setVoiceOnly] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Safari and iOS can refuse to start audio even after a tap. A silent
   // portrait is indistinguishable from a broken one, so the UI needs to know.
@@ -233,7 +234,7 @@ export function useDigitalSelf(didImageSrc: string, recordings: Recording[] = []
           if (talk.ok) {
             const talkBody = await talk.json().catch(() => ({}));
             setAnimationSpent(true);
-            setAnimatedHere(true);
+            setVoiceOnly(false);
             try { localStorage.setItem("ds_anim_used", "1"); } catch {}
             posthog.capture("digital_self_answer_delivered", { mode: "animated", seconds: talkBody?.duration ?? null });
 
@@ -285,6 +286,7 @@ export function useDigitalSelf(didImageSrc: string, recordings: Recording[] = []
     // stream, whatever the reason — no url, a refused talk, a thrown upload.
     // Release the session now rather than at reset, which may never come.
     closeStream();
+    setVoiceOnly(true);
 
     const el = localAudioRef.current;
     if (el) {
@@ -310,6 +312,7 @@ export function useDigitalSelf(didImageSrc: string, recordings: Recording[] = []
   // awaits before video.play(): the click that called it is the gesture the
   // browser needs to allow sound, and an await would spend it.
   const playRecorded = useCallback((rec: Recording) => {
+    setVoiceOnly(false);
     setTurns([{ role: "user", content: rec.question }, { role: "assistant", content: rec.answer }]);
     const video = videoRef.current;
     if (!video) { setState("idle"); busyRef.current = false; return; }
@@ -354,6 +357,7 @@ export function useDigitalSelf(didImageSrc: string, recordings: Recording[] = []
     if (!question || busyRef.current) return;
     busyRef.current = true;
     setError(null);
+    setVoiceOnly(false);
 
     // A recorded topic answers itself: no Claude, no ElevenLabs, no D-ID.
     const recorded = recordings.find(
@@ -476,7 +480,7 @@ export function useDigitalSelf(didImageSrc: string, recordings: Recording[] = []
     answerReady: Boolean(answerText) && state !== "answering",
     animating,
     animationSpent,
-    animatedHere,
+    voiceOnly,
     error,
     audioBlocked,
     ask,

@@ -1,5 +1,5 @@
 {
- "_comment": "The suggested chips in the digital self. Shared by components/digital-self.tsx and scripts/record-topics.mjs, so a chip and its recording can never drift apart. Add one here, rebuild the corpus if it needs new material, then run: node scripts/record-topics.mjs",
+ "_comment": "The suggested chips in the digital self. Shared by components/digital-self.tsx, app/page.tsx and scripts/record-topics.mjs, so a chip and its recording can never drift apart. Add one here, rebuild the corpus if it needs new material, then run: npm run record-topics",
  "topics": [
   "What are you working on now?",
   "What is HoloStage?",
@@ -7,6 +7,11 @@
   "What was your PhD about?",
   "What is StrongME?",
   "Where have you worked?",
+  "What do you do for fun?"
+ ],
+ "home": [
+  "Where have you worked?",
+  "What is HoloPal?",
   "What do you do for fun?"
  ]
 }
