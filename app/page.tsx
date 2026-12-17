@@ -153,63 +153,52 @@ export default function Home() {
         </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {/* HoloStage */}
+          {/* HoloMost, and the two products under it */}
           <article
             className="card card-hover md:col-span-2"
             style={{ background: "var(--paper-2)" }}
           >
-            <p className="eyebrow">Most recently</p>
-            <h3 className="display-sm mt-3 text-2xl md:text-3xl">HoloStage</h3>
-            <p className="prose-ink mt-3 max-w-2xl">
-              A speaker records their deck once, in their own language. The audience hears the
-              whole talk in theirs, in that speaker&apos;s own voice — and asks questions at the
-              end, which come back out loud in the same voice. Twenty-eight languages, on a
-              hologram box or on the screen the room already has.
+            <p className="eyebrow">Founded and built</p>
+            <h3 className="display-sm mt-3 text-2xl md:text-3xl">
+              HoloMost, HoloStage &amp; HoloPal
+            </h3>
+            <p className="prose-ink mt-4 max-w-2xl">
+              I founded HoloMost and built two products under it.{" "}
+              <strong className="font-semibold">HoloStage</strong> gives a talk for you: a
+              speaker records their deck once, in their own language, and the audience hears the
+              whole thing in theirs, in that speaker&apos;s own voice — then asks questions at
+              the end and gets answers back out loud.{" "}
+              <strong className="font-semibold">HoloPal</strong> lets people preserve and share
+              their knowledge as a holographic digital self.
             </p>
-            <a
-              href="https://holostage-livid.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => posthog.capture("holostage_link_clicked", { source: "home" })}
-              className="arrow-link mt-5"
-            >
-              See HoloStage <Arrow />
-            </a>
-          </article>
-
-          {/* Featured */}
-          <article className="card card-hover md:col-span-2">
-            <div>
-              <div>
-                <p className="eyebrow">Founded and built</p>
-                <h3 className="display-sm mt-3 text-2xl md:text-3xl">HoloMost &amp; HoloPal</h3>
-                <p className="prose-ink mt-4 max-w-xl">
-                  <span>
-                    I founded HoloMost and built HoloPal, an AI-powered platform that lets
-                    people preserve and share their knowledge as a holographic digital self.
-                  </span>
-                </p>
-                <div className="mt-6 flex flex-wrap gap-5">
-                  <a
-                    href="https://holomost.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => posthog.capture("holomost_link_clicked", { source: "home" })}
-                    className="arrow-link"
-                  >
-                    holomost.com <Arrow />
-                  </a>
-                  <a
-                    href="https://holopal.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => posthog.capture("holopal_link_clicked", { source: "home" })}
-                    className="arrow-link"
-                  >
-                    holopal.app <Arrow />
-                  </a>
-                </div>
-              </div>
+            <div className="mt-6 flex flex-wrap gap-5">
+              <a
+                href="https://holomost.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => posthog.capture("holomost_link_clicked", { source: "home" })}
+                className="arrow-link"
+              >
+                holomost.com <Arrow />
+              </a>
+              <a
+                href="https://holostage-livid.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => posthog.capture("holostage_link_clicked", { source: "home" })}
+                className="arrow-link"
+              >
+                HoloStage <Arrow />
+              </a>
+              <a
+                href="https://holopal.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => posthog.capture("holopal_link_clicked", { source: "home" })}
+                className="arrow-link"
+              >
+                holopal.app <Arrow />
+              </a>
             </div>
           </article>
 
